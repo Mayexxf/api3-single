@@ -1,0 +1,12 @@
+services:
+
+  api-api3-single:
+    build:
+      context: docker
+      target: dev
+    ports:
+      - "8443:8443"
+    volumes:
+      - ../:/app
+    command: /bin/sh -c "air"
+    working_dir: /app

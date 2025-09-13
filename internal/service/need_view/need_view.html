@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta name='viewport'
+          content='width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no'>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&display=swap');
+
+        body {
+            margin: 0;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-family: 'Open Sans', sans-serif;
+            font-style: normal;
+            line-height: 20px;
+            font-weight: 400;
+        }
+
+        .main-content {
+            max-width: 371px;
+            padding: 20px;
+        }
+
+        .content-item {
+            text-align: left;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(225, 225, 225, 0.83);
+        }
+
+        .content-item:last-child {
+            border-bottom: none;
+        }
+
+        .content-item__title {
+            margin-bottom: 4px;
+            font-size: 14px;
+            color: #949494;
+        }
+
+        .content-item__value {
+            font-size: 14px;
+            color: #000000;
+        }
+
+        .content-item_client, .content-item_info,
+        .content-item_assumptions, .content-item_methods {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .content-item_client .content-item__title {
+            font-weight: 600;
+            color: #000000;
+            margin-bottom: 0;
+        }
+
+        .content-item_client .content-item__value {
+            font-weight: 700;
+            font-size: 16px;
+            color: #FF9141;
+        }
+
+        .content-item_info {
+            padding-right: 20px;
+        }
+
+        .content-item_info .content-item__title {
+            font-size: 13px;
+            line-height: 17.7px;
+            margin-bottom: 0;
+        }
+
+        .content-item_info .content-item__value {
+            font-size: 13px;
+        }
+
+        .content-item_stations {
+            padding: 20px;
+        }
+
+        .content-item_stations > div:first-child {
+            margin-bottom: 14px;
+        }
+
+        .content-item_stations .content-item__title {
+            font-size: 11px;
+            margin-bottom: 0;
+            position: relative;
+        }
+
+        .content-item_stations .content-item__title::before {
+            content: '';
+            display: block;
+            height: 5px;
+            width: 5px;
+            border-radius: 50%;
+            background: #25b1ba;
+            position: absolute;
+            top: 8px;
+            left: -17px;
+        }
+
+        .content-item_stations .content-item__title::after {
+            content: '';
+            display: inline-block;
+            height: 55px;
+            width: 1px;
+            background: #25b1ba;
+            position: absolute;
+            left: -15px;
+        }
+
+        .content-item_stations .first-station::after {
+            top: 8px;
+        }
+
+        .content-item_stations .last-station::after {
+            bottom: 8px;
+        }
+
+        .content-item_stations .content-item__value {
+            font-size: 13px;
+        }
+
+        .content-item_restrictions .content-item__value {
+            padding: 9px;
+            border: 2px solid #ff9141;
+            border-radius: 7px;
+        }
+
+        .content-item_assumptions, .content-item_methods {
+            padding-right: 60px;
+        }
+
+        .content-item__value .extra-value {
+            color: #bebebe;
+        }
+    </style>
+    <script type='text/javascript'>
+        function returnHeight() {
+            let height = document.getElementById('content').clientHeight;
+            window.webkit.messageHandlers.jsHandler.postMessage(height);
+        }
+    </script>
+    <title></title>
+</head>
+<body>
+<div class='container' id='content'>
+    <div class='main-content'>
+        <div class='main-content__item content-item content-item_client'>
+            <div class='content-item__title'>Заказчик перевозки</div>
+            <div class='content-item__value'>{{ .NameOrg }}</div>
+        </div>
+        <div class='main-content__item content-item content-item_info'>
+            <div>
+                <div class='content-item__title'>Период вывоза</div>
+                <div class='content-item__value'>{{ .DateBeginStr }} - {{ .DateEndStr }}</div>
+            </div>
+            <div>
+                <div class='content-item__title'>Общий объем</div>
+                <div class='content-item__value'>{{ .VolumePlan }}</div>
+            </div>
+            <div>
+                <div class='content-item__title'>В сутки</div>
+                <div class='content-item__value'>{{ .VehicleCountStr }}</div>
+            </div>
+        </div>
+        <div class='main-content__item content-item content-item_stations'>
+            <div>
+                <div class='content-item__title first-station'>Пункт погрузки</div>
+                <div class='content-item__value'>
+                    <div>{{ .FromAddress }}</div>
+                    <div>{{ .FromCompany }}</div>
+                </div>
+            </div>
+            <div>
+                <div class='content-item__title last-station'>Пункт выгрузки</div>
+                <div class='content-item__value'>
+                    <div>{{ .ToAddress }}</div>
+                    <div>{{ .ToCompany }}</div>
+                </div>
+            </div>
+        </div>
+        {{ if .NomenclatureName }}
+        <div class='main-content__item content-item content-item_cargo'>
+            <div class='content-item__title'>Наименование груза</div>
+            <div class='content-item__value'>{{ .NomenclatureName }}</div>
+        </div>
+        {{ end }}
+        {{ if .Comment }}
+        <div class='main-content__item content-item content-item_comment'>
+            <div class='content-item__title'>Комментарий</div>
+            <div class='content-item__value'> {{ .Comment }}</div>
+        </div>
+        {{ end }}
+        {{ if .VehicleComment }}
+        <div class='main-content__item content-item content-item_truck'>
+            <div class='content-item__title'>Тип ТС</div>
+            <div class='content-item__value'>{{ .VehicleComment }}</div>
+        </div>
+        {{ end }}
+        {{ if .VehicleRestrictions }}
+        <div class='main-content__item content-item content-item_restrictions'>
+            <div class='content-item__title'>Ограничения</div>
+            <div class='content-item__value'>{{ .VehicleRestrictions }}</div>
+        </div>
+        {{ end }}
+<!--        TODO - проверить-->
+        {{ if or .CargoCost .ShortageLimit }}
+        <div class='main-content__item content-item content-item_assumptions'>
+            <div>
+                <div class='content-item__title'>Допустимая недостача</div>
+                <div class='content-item__value'>{{ .ShortageL }}</div>
+            </div>
+
+            <div>
+                <div class='content-item__title'>Стоимость груза</div>
+                <div class='content-item__value'>{{ .CargoCostStr }}</div>
+            </div>
+        </div>
+        {{ end }}
+
+        {{ if or .MethodLoading .MethodUnloading }}
+        <div class='main-content__item content-item content-item_methods'>
+            <div>
+                <div class='content-item__title'>Способ погрузки</div>
+                <div class='content-item__value'>{{ .MethodLoading }}</div>
+            </div>
+            <div>
+                <div class='content-item__title'>Способ выгрузки</div>
+                <div class='content-item__value'>{{ .MethodUnloading }}</div>
+            </div>
+        </div>
+        {{ end }}
+
+        <div class='main-content__item content-item content-item_prepaid'>
+            <div class='content-item__title'>Аванс</div>
+            <div class='content-item__value'>{{ .Prepayment }}</div>
+        </div>
+        {{ if .Downtime }}
+        <div class='main-content__item content-item content-item_downtime'>
+            <div class='content-item__title'>Простой</div>
+            <div class='content-item__value'>{{ .Downtime }}</div>
+        </div>
+        {{ end }}
+    </div>
+</div>
+</body>
+</html>

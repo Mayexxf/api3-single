@@ -1,0 +1,69 @@
+stages:
+  - install
+  - build
+
+default:
+  tags:
+    - in-kub
+  services:
+    - docker:28.0.0-dind
+    - golang:1.24.3-alpine3.21
+
+variables:
+  DOCKER_HOST: tcp://docker:2376
+  DOCKER_TLS_CERTDIR: "/certs"
+  DOCKER_TLS_VERIFY: 1
+  DOCKER_CERT_PATH: "$DOCKER_TLS_CERTDIR/client"
+
+install:
+  image: golang:1.24.3-alpine3.21
+  stage: install
+  allow_failure: false
+  tags:
+    - in-kub
+  script: CGO_ENABLED=0 GOOS=linux go build -a -installsuffix cgo -o app ./cmd/rest/main.go
+  artifacts:
+    paths:
+      - app
+      - config
+  variables:
+    COMPOSER_IGNORE_PLATFORM_REQS: 1
+    COMPOSER_ALLOW_SUPERUSER: 1
+    COMPOSER_MEMORY_LIMIT: -1
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "test"'
+    - if: $CI_COMMIT_TAG =~ /^\d+.\d+.\d+$/
+
+.build-image-template:
+  script: &build-image-script
+    - |
+      if [[ $CI_COMMIT_TAG != null ]]; then
+        tag=":$CI_COMMIT_TAG"
+        echo "Running on default branch '$CI_DEFAULT_BRANCH': tag = &{$CI_COMMIT_TAG}"
+      else
+        tag=:$CI_COMMIT_REF_SLUG.${CI_PIPELINE_ID}
+        echo "Running on branch '$CI_COMMIT_BRANCH': tag = $tag"
+      fi
+      docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+      DOCKER_BUILDKIT=1 docker build --target prod -t "${CI_REGISTRY_IMAGE}${tag}${POSTFIX}" -f ${DOCKERFILE} .
+      docker push "${CI_REGISTRY_IMAGE}${tag}${POSTFIX}"
+      docker logout $CI_REGISTRY
+
+build:
+  image: docker:28.0.0-dind
+  stage: build
+  allow_failure: false
+  before_script:
+    - until docker info; do sleep 1; done
+  tags:
+    - in-kub
+  script: *build-image-script
+  artifacts:
+    paths:
+      - deployment
+  variables:
+    POSTFIX: ''
+    DOCKERFILE: './deployment/docker/Dockerfile'
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "test"'
+    - if: $CI_COMMIT_TAG =~ /^\d+.\d+.\d+$/
